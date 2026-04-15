@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🔬 시간여행 과학탐사팀 — 다윈의 노트를 복원하라!</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+
+:root {
+  --bg: #0d1117;
+  --panel: #161b22;
+  --border: #30363d;
+  --accent: #58a6ff;
+  --green: #3fb950;
+  --red: #f85149;
+  --yellow: #d29922;
+  --text: #e6edf3;
+  --text-dim: #8b949e;
+  --paper: #fdf6e3;
+  --paper-ink: #2c1810;
+  --torn: #c9a96e;
+  --rust: #8b3a1a;
+  --correct: #2d6a2d;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Sans KR', sans-serif;
+  min-height: 100vh;
+  padding-bottom: 40px;
+}
+
+/* ===== INTRO ===== */
+#intro-screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 28px 20px;
+  background-image:
+    radial-gradient(ellipse at 30% 20%, rgba(88,166,255,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 80%, rgba(63,185,80,0.06) 0%, transparent 50%);
+}
+
+.team-badge {
+  background: linear-gradient(135deg, #1c2a1c, #0d1f0d);
+  border: 2px solid var(--green);
+  border-radius: 12px;
+  padding: 10px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--green);
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  animation: pulse-border 2s infinite;
+}
+
+@keyframes pulse-border {
+  0%,100% { border-color: var(--green); box-shadow: 0 0 8px rgba(63,185,80,0.3); }
+  50% { border-color: #5ee878; box-shadow: 0 0 20px rgba(63,185,80,0.6); }
+}
+
+.intro-title {
+  font-family: 'Nanum Myeongjo', serif;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.3;
+  margin-bottom: 6px;
+}
+.intro-title span { color: var(--accent); }
+.intro-year { font-size: 12px; color: var(--text-dim); letter-spacing: 3px; margin-bottom: 28px; }
+
+.story-block {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 14px;
+  line-height: 1.8;
+  font-size: 14px;
+}
+.story-block .label {
+  font-size: 11px; font-weight: 700; letter-spacing: 2px;
+  color: var(--accent); margin-bottom: 10px; text-transform: uppercase;
+}
+.mission-item { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 6px; font-size: 14px; }
+.mission-item .icon { flex-shrink: 0; }
+
+.alert-block {
+  background: linear-gradient(135deg,#1f0d0d,#2a1010);
+  border: 1px solid var(--red); border-left: 4px solid var(--red);
+  border-radius: 8px; padding: 16px; margin-bottom: 14px;
+  font-size: 14px; line-height: 1.8; color: #ffb3b3;
+}
+.alert-block strong { color: var(--red); }
+
+.mission-block {
+  background: linear-gradient(135deg,#0d1f1a,#0a1a14);
+  border: 1px solid var(--green); border-left: 4px solid var(--green);
+  border-radius: 8px; padding: 16px; font-size: 14px; line-height: 1.8;
+  color: #b3ffd1; margin-bottom: 24px;
+}
+.mission-block strong { color: var(--green); }
+
+.start-btn {
+  width: 100%;
+  background: linear-gradient(135deg, var(--accent), #1f6feb);
+  color: white; border: none; border-radius: 12px;
+  padding: 18px; font-size: 17px; font-weight: 700;
+  font-family: 'Noto Sans KR', sans-serif; cursor: pointer;
+  letter-spacing: 1px; transition: all 0.2s;
+  box-shadow: 0 4px 20px rgba(88,166,255,0.4);
+}
+.start-btn:active { transform: scale(0.97); }
+
+/* ===== TOP BAR ===== */
+.top-bar {
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+}
+.top-bar-title { font-size: 12px; font-weight: 700; color: var(--text-dim); }
+.progress-pills { display: flex; gap: 6px; }
+.pill { width: 28px; height: 8px; border-radius: 4px; background: var(--border); transition: all 0.4s; }
+.pill.done { background: var(--green); }
+.pill.active { background: var(--accent); animation: pill-pulse 1.2s infinite; }
+@keyframes pill-pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+/* ===== STAGES ===== */
+#game-screen { display: none; }
+.stage { display: none; padding: 16px; animation: fadeIn 0.4s ease; }
+.stage.active { display: block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+.stage-header { text-align: center; margin-bottom: 18px; }
+.stage-num {
+  display: inline-block; background: var(--accent); color: var(--bg);
+  font-size: 11px; font-weight: 900; letter-spacing: 2px;
+  padding: 4px 12px; border-radius: 20px; margin-bottom: 10px;
+}
+.stage-title { font-family: 'Nanum Myeongjo', serif; font-size: 20px; font-weight: 700; }
+
+.lock-badge {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(88,166,255,0.06); border: 1px solid rgba(88,166,255,0.25);
+  border-radius: 8px; padding: 10px 14px; font-size: 12px;
+  color: var(--accent); margin-bottom: 14px;
+}
+
+/* ===== NOTEBOOK ===== */
+.notebook {
+  background: var(--paper); color: var(--paper-ink);
+  border-radius: 12px; padding: 20px; margin-bottom: 14px;
+  font-family: 'Nanum Myeongjo', serif; font-size: 15px; line-height: 2;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4); position: relative;
+}
+.notebook::before {
+  content: ''; position: absolute; left: 36px; top: 0; bottom: 0;
+  width: 1px; background: rgba(200,150,100,0.35);
+}
+.notebook-date { font-size: 12px; color: #8b6040; letter-spacing: 1px; margin-bottom: 12px; }
+.torn-line { border: none; border-top: 2px dashed var(--torn); margin: 10px 0; opacity: 0.55; }
+
+/* ===== BLANKS ===== */
+.blank {
+  display: inline-block;
+  border-bottom: 2px solid var(--rust);
+  background: rgba(200,150,80,0.12);
+  border-radius: 4px 4px 0 0;
+  padding: 4px 10px; min-width: 80px;
+  color: var(--paper-ink); font-family: 'Nanum Myeongjo', serif;
+  font-size: 15px; text-align: center; cursor: pointer;
+  transition: all 0.2s; position: relative;
+  min-height: 36px; /* 모바일 터치 영역 */
+  vertical-align: middle;
+}
+.blank::after { content: '❓'; font-size: 13px; }
+.blank.filled::after { content: ''; }
+.blank.selected-blank { outline: 2px solid var(--accent); outline-offset: 2px; }
+.blank.filled {
+  background: rgba(45,106,45,0.15); border-color: var(--correct);
+  color: var(--correct); font-weight: 700; pointer-events: none;
+}
+.blank.wrong-ans { animation: shake 0.4s; background: rgba(248,81,73,0.15); border-color: var(--red); }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+
+/* ===== CHOICE BUTTONS ===== */
+.choices { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.choice-btn {
+  background: var(--panel); border: 1.5px solid var(--border);
+  color: var(--text); border-radius: 10px; padding: 14px 16px;
+  font-size: 15px; font-family: 'Noto Sans KR', sans-serif;
+  cursor: pointer; transition: all 0.2s; flex: 1; min-width: 80px; text-align: center;
+  min-height: 48px; /* 모바일 터치 최소 크기 */
+  -webkit-tap-highlight-color: rgba(88,166,255,0.2);
+}
+.choice-btn:active { transform: scale(0.93); background: rgba(88,166,255,0.1); }
+.choice-btn.used { opacity: 0.3; pointer-events: none; }
+
+/* ===== TABLE ===== */
+.note-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0; }
+.note-table th {
+  background: rgba(139,58,26,0.18); padding: 8px 5px;
+  border: 1px solid var(--torn); font-weight: 700;
+  text-align: center; font-size: 12px;
+}
+.note-table td { padding: 8px 5px; border: 1px solid var(--torn); text-align: center; font-size: 13px; }
+
+/* ===== STAGE 4 — WRONG SENTENCE ===== */
+.sentence-item {
+  background: var(--panel); border: 1.5px solid var(--border);
+  border-radius: 10px; padding: 14px; margin-bottom: 10px;
+  font-size: 14px; line-height: 1.6; color: var(--text);
+  cursor: pointer; transition: all 0.2s;
+}
+.sentence-item:active { transform: scale(0.98); }
+.sentence-item.selected-s { border-color: var(--yellow); background: rgba(210,153,34,0.08); }
+.sentence-item.correct-s { border-color: var(--green); background: rgba(63,185,80,0.08); pointer-events: none; }
+.sentence-item.wrong-s { border-color: var(--red); background: rgba(248,81,73,0.08); animation: shake 0.4s; }
+
+.fix-input {
+  background: rgba(88,166,255,0.06); border: 1.5px solid var(--accent);
+  border-radius: 8px; padding: 12px; width: 100%;
+  color: var(--text); font-size: 14px; font-family: 'Noto Sans KR', sans-serif;
+  margin-top: 8px; resize: none; min-height: 65px; line-height: 1.6;
+}
+
+/* ===== STAGE 5 — DRAG ===== */
+.drag-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.drag-item {
+  background: var(--panel); border: 1.5px solid var(--border);
+  border-radius: 12px; padding: 16px 14px;
+  font-size: 14px; line-height: 1.7; color: var(--text);
+  display: flex; align-items: center; gap: 12px;
+  cursor: grab; user-select: none; transition: all 0.2s; touch-action: none;
+  min-height: 56px; /* 모바일 터치 영역 확보 */
+}
+.drag-item.dragging { opacity: 0.35; border-color: var(--accent); }
+.drag-item.drag-over { border-color: var(--accent); background: rgba(88,166,255,0.1); transform: scale(1.02); }
+.drag-handle { color: var(--text-dim); font-size: 20px; flex-shrink: 0; padding: 4px 6px; }
+.drag-num {
+  background: var(--border); color: var(--text-dim);
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; flex-shrink: 0;
+}
+
+/* ===== STAGE 6 — WORD PUZZLE ===== */
+.word-slots {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  min-height: 52px; background: var(--panel);
+  border: 1.5px dashed var(--border); border-radius: 10px;
+  padding: 10px; align-items: center; margin-bottom: 12px;
+}
+.word-slot-item {
+  background: rgba(63,185,80,0.12); border: 1.5px solid var(--green);
+  color: var(--green); border-radius: 20px; padding: 8px 16px;
+  font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+  min-height: 40px; display: flex; align-items: center;
+}
+.word-slot-item:active { transform: scale(0.9); }
+.word-bank { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.word-chip {
+  background: var(--panel); border: 1.5px solid var(--border);
+  color: var(--text); border-radius: 20px; padding: 10px 16px;
+  font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s;
+  min-height: 44px; display: flex; align-items: center;
+}
+.word-chip:active { transform: scale(0.93); }
+.word-chip.used { opacity: 0.3; pointer-events: none; }
+.arrow-sep { color: var(--accent); font-size: 16px; display: flex; align-items: center; }
+
+/* ===== FEEDBACK ===== */
+.feedback {
+  padding: 13px 15px; border-radius: 10px; margin-top: 12px;
+  font-size: 13px; line-height: 1.7; display: none; animation: fadeIn 0.3s;
+}
+.feedback.ok { background: rgba(63,185,80,0.1); border: 1px solid var(--green); color: #7ee787; }
+.feedback.err { background: rgba(248,81,73,0.1); border: 1px solid var(--red); color: #ffa198; }
+.feedback.hint { background: rgba(210,153,34,0.1); border: 1px solid var(--yellow); color: #e3b341; }
+
+/* ===== BUTTONS ===== */
+.next-btn {
+  width: 100%; background: linear-gradient(135deg, var(--green), #2ea043);
+  color: #fff; border: none; border-radius: 14px;
+  padding: 18px; font-size: 17px; font-weight: 700;
+  font-family: 'Noto Sans KR', sans-serif; cursor: pointer;
+  margin-top: 16px; display: none; transition: all 0.2s;
+  box-shadow: 0 4px 16px rgba(63,185,80,0.35);
+  min-height: 56px;
+}
+.next-btn:active { transform: scale(0.97); }
+
+.check-btn {
+  width: 100%; background: linear-gradient(135deg, #1f6feb, var(--accent));
+  color: #fff; border: none; border-radius: 14px;
+  padding: 17px; font-size: 16px; font-weight: 700;
+  font-family: 'Noto Sans KR', sans-serif; cursor: pointer;
+  margin-top: 12px; transition: all 0.2s;
+  box-shadow: 0 4px 16px rgba(88,166,255,0.3);
+  min-height: 54px;
+}
+.check-btn:active { transform: scale(0.97); }
+
+.hint-btn {
+  background: none; border: 1px solid var(--border); color: var(--text-dim);
+  border-radius: 8px; padding: 10px 14px; font-size: 13px;
+  cursor: pointer; font-family: 'Noto Sans KR', sans-serif; margin-top: 8px;
+  width: 100%; transition: all 0.2s; min-height: 44px;
+}
+.hint-btn:active { background: rgba(255,255,255,0.04); }
+
+/* ===== CLEAR ===== */
+#clear-screen {
+  display: none; min-height: 100vh;
+  flex-direction: column; justify-content: center; align-items: center;
+  padding: 36px 24px; text-align: center;
+  background-image: radial-gradient(ellipse at 50% 30%, rgba(63,185,80,0.15) 0%, transparent 60%);
+}
+.clear-burst { font-size: 72px; margin-bottom: 20px; animation: burst 0.7s cubic-bezier(.36,.07,.19,.97); }
+@keyframes burst {
+  0%{transform:scale(0) rotate(-20deg);opacity:0}
+  60%{transform:scale(1.2) rotate(5deg)}
+  100%{transform:scale(1) rotate(0);opacity:1}
+}
+.clear-title {
+  font-family: 'Nanum Myeongjo', serif; font-size: 26px;
+  font-weight: 800; color: var(--green); margin-bottom: 14px; line-height: 1.45;
+}
+.clear-subtitle { font-size: 14px; color: var(--text-dim); line-height: 1.9; margin-bottom: 24px; }
+.clear-card {
+  background: var(--panel); border: 1px solid var(--green);
+  border-radius: 12px; padding: 20px; width: 100%;
+  max-width: 380px; margin-bottom: 20px;
+}
+.clear-chain { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; font-size: 13px; }
+.chain-item {
+  background: rgba(63,185,80,0.1); border: 1px solid var(--green);
+  color: var(--green); padding: 6px 12px; border-radius: 20px; font-weight: 700;
+}
+.chain-arrow { color: var(--accent); font-size: 14px; display: flex; align-items: center; }
+
+canvas#confetti { position: fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:999; }
+
+.active-blank-hint {
+  font-size: 13px; color: var(--accent); text-align: center;
+  margin-bottom: 10px; min-height: 22px; font-weight: 500;
+}
+
+.cs-box {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px;
+  background: rgba(88,166,255,0.12); border: 1.5px solid rgba(88,166,255,0.35);
+  border-radius: 8px; font-size: 20px; font-weight: 700; color: var(--accent);
+  transition: all 0.4s; margin: 2px;
+}
+.cs-box.solved {
+  background: rgba(63,185,80,0.15); border-color: var(--green);
+  color: var(--green); font-size: 17px;
+}
+
+/* ===== MOBILE EXTRA ===== */
+.feedback { font-size: 14px; line-height: 1.8; }
+.notebook { font-size: 15px; line-height: 2.1; }
+.lock-badge { font-size: 13px; line-height: 1.6; }
+
+/* 탭 가능 문장 터치 영역 확보 */
+#tap-notebook span[onclick] {
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+}
+
+/* 스타트 버튼 */
+.start-btn { min-height: 56px; font-size: 18px; }
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div id="intro-screen">
+  <div class="team-badge">🔬 시간여행 지정중 과학탐사팀 · ACTIVE</div>
+  <div class="intro-title"><span>다윈의 노트를</span><br>복원하라!</div>
+  <div class="intro-year">📍 1835 · GALÁPAGOS ISLANDS</div>
+
+  <div class="story-block">
+    <div class="label">🚀 오늘의 임무</div>
+    <div class="mission-item"><span class="icon">👉</span><span>진화론의 시작이 되는 <strong>다윈의 기록을 복원</strong>하는 것</span></div>
+    <div class="mission-item"><span class="icon">👉</span><span>진화론의 시작을 확인하고 <strong>훼손된 기록을 되살리는 것</strong></span></div>
+    <div class="mission-item"><span class="icon">📍</span><span>목적지: <strong>1835년 갈라파고스 제도</strong></span></div>
+    <div class="mission-item"><span class="icon">🐦</span><span>찰스 다윈이 핀치새와 갈라파고스땅거북을 관찰한 바로 그 장소</span></div>
+  </div>
+
+  <div class="alert-block">
+    <strong>💥 사건 발생!</strong><br><br>
+    다윈의 연구 노트를 발견했다.<br>하지만 이상하다.<br><br>
+    👉 중요한 내용이 곳곳에서 <strong>찢겨져 있다.</strong><br>
+    누군가 다윈을 <strong>질투하고 방해</strong>하려는 게 분명해!!!<br><br>
+    ⚠️ 이 노트가 없으면 <strong>다윈의 진화론도 없다!</strong><br>
+    이 기록이 완성되어야만 "생물이 어떻게 다양해지는지"가 밝혀진다.<br><br>
+    만약 복원하지 못하면… 👉 <strong>진화론은 영원히 사라질지도 모른다.</strong>
+  </div>
+
+  <div class="mission-block">
+    <strong>🧠 다행히!</strong><br><br>
+    우리는 이 섬에 오기 전 <strong>"생물이 다양해지는 과정"</strong>을 배웠다.<br><br>
+    이제 해야 할 일은 단 하나.<br>
+    👉 배운 지식으로 <strong>다윈의 노트를 복원</strong>하는 것!!!
+  </div>
+
+  <button class="start-btn" onclick="startGame()">🔐 복원 작전 시작</button>
+</div>
+
+<!-- GAME -->
+<div id="game-screen">
+  <div class="top-bar">
+    <div class="top-bar-title">🔬 다윈 노트 복원 작전</div>
+    <div class="progress-pills">
+      <div class="pill active" id="pill-0"></div>
+      <div class="pill" id="pill-1"></div>
+      <div class="pill" id="pill-2"></div>
+      <div class="pill" id="pill-3"></div>
+      <div class="pill" id="pill-4"></div>
+    </div>
+  </div>
+
+  <!-- STAGE 1 -->
+  <div class="stage active" id="stage-0">
+    <div class="stage-header">
+      <div class="stage-num">RECORD 01 · 환경 탐사</div>
+      <div class="stage-title">📜 갈라파고스의 환경</div>
+    </div>
+    <div class="lock-badge">🔒 찢겨진 핵심 단어를 골라 복원하라!</div>
+
+    <div class="notebook">
+      <div class="torn-line"></div>
+      <strong style="font-size:14px;display:block;margin-bottom:8px;color:#5a3010;">1835년 10월 5일</strong>
+      <span class="blank" id="b1" onclick="selectBlank(1)"></span>의 여러 섬을 조사하였다.<br>
+      이 섬들은 오래전 화산 활동으로 만들어진<br>약 10여 개의 섬으로 이루어져 있다.<br><br>
+      특히 <span class="blank" id="b2" onclick="selectBlank(2)"></span>의 종류가 섬마다 크게 달랐다.<br><br>
+      산타크루즈 섬에는 단단한 열매가 많았고,<br>
+      이사벨라 섬에는 꿀과 작은 씨앗이 풍부했으며,<br>
+      플로레아나 섬에는 선인장이 널리 분포해 있었다.<br><br>
+      같은 군도인데 이렇게 각 섬의<br>
+      <span class="blank" id="b3" onclick="selectBlank(3)"></span>이 다를 수 있다니!
+      <div class="torn-line"></div>
+    </div>
+
+    <div class="active-blank-hint" id="hint-0">👆 빈칸을 먼저 누른 후 아래 단어를 선택하세요</div>
+
+    <div class="choices">
+      <button class="choice-btn" onclick="fillBlank(1,'갈라파고스 제도','아마존 강')">갈라파고스 제도</button>
+      <button class="choice-btn" onclick="fillBlank(1,'아마존 강','아마존 강')">아마존 강</button>
+      <button class="choice-btn" onclick="fillBlank(2,'먹이','먹이')">먹이</button>
+      <button class="choice-btn" onclick="fillBlank(2,'날씨','먹이')">날씨</button>
+      <button class="choice-btn" onclick="fillBlank(3,'환경','환경')">환경</button>
+      <button class="choice-btn" onclick="fillBlank(3,'크기','환경')">크기</button>
+    </div>
+
+    <div class="feedback" id="fb-0"></div>
+    <button class="next-btn" id="next-0" onclick="goNext(0)">🔓 다음 기록으로 →</button>
+  </div>
+
+  <!-- STAGE 2 -->
+  <div class="stage" id="stage-1">
+    <div class="stage-header">
+      <div class="stage-num">RECORD 02 · 관찰 일지</div>
+      <div class="stage-title">📜 부리 모양의 차이</div>
+    </div>
+    <div class="lock-badge">🔒 찢겨진 세 곳을 복원하라!</div>
+
+    <div class="notebook">
+      <div class="torn-line"></div>
+      <strong style="font-size:14px;display:block;margin-bottom:8px;color:#5a3010;">1835년 10월 12일</strong>
+      여러 섬에서 <span class="blank" id="b4" onclick="selectBlank(4)"></span>를 관찰하였다.<br>
+      겉보기에는 비슷해 보였지만,<br>
+      자세히 살펴보니 <span class="blank" id="b5" onclick="selectBlank(5)"></span>이 매우 다양했다.<br><br>
+      어떤 것은 크고 짧았고, 어떤 것은 작았으며,<br>
+      어떤 것은 길고 뾰족했다.<br><br>
+      혹시… 같은 종 내에서 서로 다른 부리를 가지게 된<br>
+      <span class="blank" id="b6" onclick="selectBlank(6)"></span>가 나타난 걸까?
+      <div class="torn-line"></div>
+      <div id="record2-conclusion" style="display:none;margin-top:10px;font-size:13px;background:rgba(139,58,26,0.08);padding:10px;border-radius:6px;border-left:3px solid #c9a96e;animation:fadeIn 0.6s ease;">
+        <strong>[ 결론 ]</strong><br>
+        갈라파고스섬의 <span style="color:#8b3a1a;font-weight:700;">핀치새들</span>의 <span style="color:#8b3a1a;font-weight:700;">부리 모양</span>에 다양한 <span style="color:#8b3a1a;font-weight:700;">변이</span>가 나타났음을 관찰했다.
+      </div>
+    </div>
+
+    <div class="active-blank-hint" id="hint-1">👆 빈칸을 먼저 누른 후 아래 단어를 선택하세요</div>
+
+    <div class="choices">
+      <button class="choice-btn" onclick="fillBlank(4,'핀치새','핀치새')">핀치새</button>
+      <button class="choice-btn" onclick="fillBlank(4,'독수리','핀치새')">독수리</button>
+      <button class="choice-btn" onclick="fillBlank(5,'부리 모양','부리 모양')">부리 모양</button>
+      <button class="choice-btn" onclick="fillBlank(5,'날개 색깔','부리 모양')">날개 색깔</button>
+      <button class="choice-btn" onclick="fillBlank(6,'변이','변이')">변이</button>
+      <button class="choice-btn" onclick="fillBlank(6,'돌연변이','변이')">돌연변이</button>
+    </div>
+
+    <div class="feedback" id="fb-1"></div>
+    <button class="next-btn" id="next-1" onclick="goNext(1)">🔓 다음 기록으로 →</button>
+  </div>
+
+  <!-- STAGE 3 -->
+  <div class="stage" id="stage-2">
+    <div class="stage-header">
+      <div class="stage-num">RECORD 03 · 비교 기록표</div>
+      <div class="stage-title">📊 섬별 관찰 기록</div>
+    </div>
+    <div class="lock-badge">🔒 표의 빈 칸을 채워 기록을 완성하라!</div>
+
+    <div class="notebook">
+      <div class="torn-line"></div>
+      <strong style="font-size:14px;display:block;margin-bottom:8px;color:#5a3010;">1835년 10월 22일</strong>
+      섬마다 먹이와 새의 부리를 함께 비교하여 기록하였다.
+      <div class="torn-line"></div>
+      <table class="note-table">
+        <tr><th>섬 이름</th><th>먹이</th><th>부리 모양</th></tr>
+        <tr><td>산타크루즈 섬</td><td>단단한 열매</td><td>크고 짧은 부리</td></tr>
+        <tr>
+          <td>이사벨라 섬</td><td>작은 씨앗</td>
+          <td><span class="blank" id="b7" onclick="selectBlank(7)" style="font-size:12px;min-width:60px;"></span></td>
+        </tr>
+        <tr>
+          <td>플로레아나 섬</td><td>선인장</td>
+          <td><span class="blank" id="b8" onclick="selectBlank(8)" style="font-size:12px;min-width:60px;"></span></td>
+        </tr>
+      </table>
+
+      <div id="record3-conclusion" style="display:none;margin-top:14px;padding-top:12px;border-top:2px dashed var(--torn);animation:fadeIn 0.6s ease;">
+        <div style="font-size:13px;color:#8b6040;margin-bottom:6px;">✍️ 다윈의 메모</div>
+        섬의 먹이 종류에 따라 그 먹이를 잘 먹을 수 있는
+        <span class="blank" id="b9" onclick="selectBlank(9)" style="font-size:13px;min-width:40px;"></span>의 모양이 다른 것 같다!
+      </div>
+    </div>
+
+    <div class="active-blank-hint" id="hint-2">👆 표의 빈칸을 누른 후 아래 단어를 선택하세요</div>
+
+    <div class="choices">
+      <button class="choice-btn" onclick="fillBlank(7,'작은 부리','작은 부리')">작은 부리</button>
+      <button class="choice-btn" onclick="fillBlank(7,'크고 짧은 부리','작은 부리')">크고 짧은 부리</button>
+      <button class="choice-btn" onclick="fillBlank(8,'길고 뾰족한 부리','길고 뾰족한 부리')">길고 뾰족한 부리</button>
+      <button class="choice-btn" onclick="fillBlank(8,'넓고 평평한 부리','길고 뾰족한 부리')">넓고 평평한 부리</button>
+    </div>
+
+    <div id="choices-b9" style="display:none;animation:fadeIn 0.5s ease;">
+      <div style="font-size:12px;color:var(--accent);margin-top:14px;margin-bottom:6px;font-weight:700;">🔍 메모의 빈칸도 채워보세요!</div>
+      <div class="choices">
+        <button class="choice-btn" onclick="fillBlank(9,'부리','부리')">부리</button>
+        <button class="choice-btn" onclick="fillBlank(9,'날개','부리')">날개</button>
+        <button class="choice-btn" onclick="fillBlank(9,'몸집','부리')">몸집</button>
+      </div>
+    </div>
+
+    <div class="feedback" id="fb-2"></div>
+    <button class="next-btn" id="next-2" onclick="goNext(2)">🔓 다음 기록으로 →</button>
+  </div>
+
+  <!-- STAGE 4 -->
+  <div class="stage" id="stage-3">
+    <div class="stage-header">
+      <div class="stage-num">RECORD 04 · 자연선택</div>
+      <div class="stage-title">⚠️ 노트를 3단계로 복원하라!</div>
+    </div>
+
+    <!-- PHASE 1: 문장 탭 선택 -->
+    <div id="phase1">
+      <div class="lock-badge">🔒 PHASE 1 — 방해자가 노트에 틀린 문장을 끼워 넣었다! 틀린 문장 4개를 찾아 탭하라!</div>
+
+      <div style="font-size:12px;color:var(--text-dim);margin-bottom:10px;text-align:center;">
+        💡 틀린 문장을 누르면 선택돼요 — 4개를 모두 고르면 확인 버튼이 나타납니다
+      </div>
+      <div style="text-align:right;font-size:13px;color:var(--red);margin-bottom:10px;">
+        선택한 문장: <span id="tap-count" style="font-weight:700;">0 / 4</span>
+      </div>
+
+      <div class="notebook" id="tap-notebook">
+        <!-- JS로 렌더링 -->
+      </div>
+
+      <button class="check-btn" id="tap-check-btn" style="display:none;" onclick="checkTapSelection()">🔍 선택한 문장 확인!</button>
+      <div class="feedback" id="fb-3a"></div>
+    </div>
+
+    <!-- PHASE 2: 빈칸 채우기 (hidden until phase 1 done) -->
+    <div id="phase2" style="display:none;animation:fadeIn 0.5s ease;">
+      <div class="lock-badge" style="border-color:rgba(210,153,34,0.4);color:var(--yellow);background:rgba(210,153,34,0.06);">
+        ✅ PHASE 2 — 틀린 문장을 찾았어요! 이제 올바른 원문을 복원하세요. 빈칸을 채워보세요!
+      </div>
+
+      <div class="notebook">
+        <div class="torn-line"></div>
+        <div style="font-size:14px;line-height:2.1;">
+          <strong style="font-size:14px;display:block;margin-bottom:8px;color:#5a3010;">1835년 11월 5일</strong>
+          관찰을 계속하면서 한 가지 중요한 사실을 깨닫게 되었다.<br><br>
+          섬마다 <span class="blank" id="ba" onclick="selectP2Blank('a')" style="min-width:50px;font-size:13px;"></span>가 다르기 때문에 어떤 부리 모양이 더 유리한지도 달라진다.<br>
+          <span class="blank" id="bb" onclick="selectP2Blank('b')" style="min-width:60px;font-size:13px;"></span> 열매가 많은 섬에서는 크고 짧은 부리를 가진 새가 먹이를 쉽게 부술 수 있었고,<br>
+          <span class="blank" id="bc" onclick="selectP2Blank('c')" style="min-width:50px;font-size:13px;"></span> 씨앗이 많은 섬에서는 작은 부리를 가진 새가 먹이를 더 잘 얻을 수 있었다.<br>
+          <span class="blank" id="bd" onclick="selectP2Blank('d')" style="min-width:60px;font-size:13px;"></span>이 많은 섬에서는 길고 뾰족한 부리를 가진 새가 가시에 찔리지 않고 먹이를 쪼아 먹을 수 있었다.<br><br>
+          결국, <span class="blank" id="be" onclick="selectP2Blank('e')" style="min-width:50px;font-size:13px;"></span>에 더 알맞은 <span class="blank" id="bf" onclick="selectP2Blank('f')" style="min-width:40px;font-size:13px;"></span>를 가진 개체가 더 많이 살아남아 <span class="blank" id="bg" onclick="selectP2Blank('g')" style="min-width:40px;font-size:13px;"></span>을 남기게 된다.<br>
+          이러한 일이 여러 세대에 걸쳐 반복된다면, 특정한 특징을 가진 개체가 점점 많아진다.<br>
+          마치 환경에 따라 부리의 모양이 <span class="blank" id="bh" onclick="selectP2Blank('h')" style="min-width:50px;font-size:13px;"></span>된 것처럼 보인다.<br><br>
+          <strong>각 섬의 먹이를 잘 먹을 수 있는 핀치가 살아남았고, 다른 새들은 먹이를 먹지 못해 사라진 것 같다.</strong>
+        </div>
+      </div>
+
+      <div class="active-blank-hint" id="hint-p2">👆 빈칸을 먼저 누른 후 아래 단어를 선택하세요</div>
+
+      <div class="choices" id="p2-choices">
+        <button class="choice-btn" onclick="fillP2('먹이')">먹이</button>
+        <button class="choice-btn" onclick="fillP2('단단한')">단단한</button>
+        <button class="choice-btn" onclick="fillP2('작은')">작은</button>
+        <button class="choice-btn" onclick="fillP2('선인장')">선인장</button>
+        <button class="choice-btn" onclick="fillP2('환경')">환경</button>
+        <button class="choice-btn" onclick="fillP2('부리')">부리</button>
+        <button class="choice-btn" onclick="fillP2('자손')">자손</button>
+        <button class="choice-btn" onclick="fillP2('선택')">선택</button>
+      </div>
+
+      <div class="feedback" id="fb-3b"></div>
+    </div>
+
+    <!-- PHASE 3: 자연선택 초성 퀴즈 (hidden until phase 2 done) -->
+    <div id="phase3" style="display:none;animation:fadeIn 0.5s ease;">
+      <div class="lock-badge" style="border-color:rgba(63,185,80,0.4);color:var(--green);background:rgba(63,185,80,0.06);">
+        🔑 PHASE 3 — 마지막 잠금! 초성을 보고 핵심 개념을 완성하라!
+      </div>
+
+      <div class="notebook">
+        <div style="font-size:13px;color:#8b6040;margin-bottom:10px;font-weight:700;">★ 핵심 개념 정리</div>
+        <div style="font-size:14px;line-height:2.1;">
+          <span id="cs-word-0-display" style="display:inline-flex;gap:3px;vertical-align:middle;">
+            <span class="cs-box">ㅈ</span><span class="cs-box">ㅇ</span><span class="cs-box">ㅅ</span><span class="cs-box">ㅌ</span>
+          </span>
+          : 환경에 더 알맞은 특징을 가진 생물이<br>
+          더 많이 살아남아 자손을 남기는 과정.<br><br>
+          즉, 환경에 적합한 생물이 살아남는다.<br>
+          <span style="color:#8b3a1a;">(=&nbsp;
+            <span id="cs-word-1-display" style="display:inline-flex;gap:3px;vertical-align:middle;">
+              <span class="cs-box">ㅈ</span><span class="cs-box">ㅈ</span><span class="cs-box">ㅅ</span><span class="cs-box">ㅈ</span>
+            </span>
+          )</span>
+        </div>
+      </div>
+
+      <div style="font-size:13px;color:var(--yellow);font-weight:700;margin-bottom:12px;">
+        💬 초성을 보고 단어를 맞춰보세요!
+      </div>
+
+      <div id="chosung-list"></div>
+
+      <div class="feedback" id="fb-3c"></div>
+    </div>
+
+    <button class="next-btn" id="next-3" onclick="goNext(3)">🔓 다음 기록으로 →</button>
+  </div>
+
+  <!-- STAGE 5 -->
+  <div class="stage" id="stage-4">
+    <div class="stage-header">
+      <div class="stage-num">RECORD 05 + 06 · 최종 복원</div>
+      <div class="stage-title">🧠 생물 다양성의 과정을 복원하라!</div>
+    </div>
+
+    <div class="lock-badge">🔒 단계가 뒤섞였다! 올바른 순서로 배열하라.</div>
+
+    <div style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:10px;">
+      STEP A — 순서 배열 <span style="font-weight:400;color:var(--text-dim);">(아이템을 위아래로 끌어서 순서를 맞추세요)</span>
+    </div>
+    <div class="drag-list" id="drag-list"></div>
+    <button class="check-btn" onclick="checkOrder()">📋 순서 확인하기</button>
+    <div class="feedback" id="fb-4a"></div>
+
+    <div id="part-b" style="display:none;margin-top:24px;">
+      <div style="font-size:13px;font-weight:700;color:var(--yellow);margin-bottom:6px;">
+        STEP B — 한 줄 결론 완성!
+      </div>
+      <div style="font-size:12px;color:var(--text-dim);margin-bottom:10px;">
+        단어를 올바른 순서로 눌러 배치하세요. (누르면 취소)
+      </div>
+      <div class="word-slots" id="word-slots">
+        <span style="color:var(--text-dim);font-size:12px;">여기에 단어를 배치하세요</span>
+      </div>
+      <div class="word-bank" id="word-bank"></div>
+      <button class="check-btn" onclick="checkWordOrder()">🔑 최종 복원 완료!</button>
+      <div class="feedback" id="fb-4b"></div>
+    </div>
+
+    <button class="next-btn" id="next-4" onclick="showClear()">🎉 복원 완료!</button>
+  </div>
+</div>
+
+<!-- CLEAR -->
+<div id="clear-screen">
+  <canvas id="confetti"></canvas>
+  <div class="clear-burst">🎉</div>
+  <div class="clear-title">모두 복원하였다!<br>우리가 다윈의<br>진화론을 지켜냈어!</div>
+  <div class="clear-subtitle">
+    1835년 갈라파고스 제도,<br>
+    다윈의 소중한 연구 노트가<br>
+    우리 팀 덕분에 완전히 복원되었습니다.<br><br>
+    <strong style="color:var(--green);">이 기록은 훗날 진화론이 되어<br>온 세상을 바꾸었습니다. 🌍</strong>
+  </div>
+  <div class="clear-card">
+    <div style="font-size:11px;color:var(--text-dim);margin-bottom:12px;letter-spacing:1px;text-transform:uppercase;">📋 복원된 핵심 흐름</div>
+    <div class="clear-chain">
+      <div class="chain-item">다양한 변이</div>
+      <div class="chain-arrow">→</div>
+      <div class="chain-item">환경의 변화</div>
+      <div class="chain-arrow">→</div>
+      <div class="chain-item">자연 선택</div>
+      <div class="chain-arrow">→</div>
+      <div class="chain-item">종 분화</div>
+      <div class="chain-arrow">→</div>
+      <div class="chain-item">생물 다양성 증가</div>
+    </div>
+  </div>
+  <div style="font-size:13px;color:var(--text-dim);line-height:1.9;text-align:center;max-width:340px;">
+    🐦 갈라파고스의 핀치새처럼,<br>
+    여러분도 오늘 <strong style="color:var(--text);">진화</strong>했습니다!
+  </div>
+</div>
+
+<script>
+// ===== CONFIG =====
+const blankAnswers = { 1:'갈라파고스 제도', 2:'먹이', 3:'환경', 4:'핀치새', 5:'부리 모양', 6:'변이', 7:'작은 부리', 8:'길고 뾰족한 부리', 9:'부리' };
+const blankStage  = { 1:0, 2:0, 3:0, 4:1, 5:1, 6:1, 7:2, 8:2, 9:2 };
+const stageBlankNums = { 0:[1,2,3], 1:[4,5,6], 2:[7,8,9] };
+
+let filled = {};
+let activeBlank = null;
+
+// ===== START =====
+function startGame() {
+  document.getElementById('intro-screen').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'block';
+  initOX();
+  initDrag();
+  initWordBank();
+}
+
+// ===== BLANK SYSTEM (stages 1-3) =====
+function selectBlank(n) {
+  // Phase 2 letter blanks (a-h) — route to selectBlank in phase2 system
+  if (typeof n === 'string' && isNaN(n)) {
+    selectP2Blank(n);
+    return;
+  }
+  n = parseInt(n);
+  if (filled[n]) return;
+  // deselect prev
+  if (activeBlank !== null && !filled[activeBlank] && typeof activeBlank === 'number') {
+    const prevEl = document.getElementById('b'+activeBlank);
+    if (prevEl) prevEl.classList.remove('selected-blank');
+  }
+  activeBlank = n;
+  document.getElementById('b'+n).classList.add('selected-blank');
+  const si = blankStage[n];
+  setHint(si, `✏️ 빈칸 선택됨 — 아래에서 단어를 고르세요!`);
+}
+
+function fillBlank(targetBlank, chosen, correctAnswer) {
+  if (activeBlank === null) { alert('먼저 빈칸을 눌러주세요!'); return; }
+  if (activeBlank !== targetBlank) {
+    // user picked a button not matching selected blank — check if answer is correct for active blank
+    if (blankAnswers[activeBlank] === chosen) {
+      doFill(activeBlank, chosen);
+    } else {
+      // wrong
+      shakeFeedback(activeBlank);
+      showFb('fb-'+blankStage[activeBlank], 'err', '❌ 다시 생각해보세요!');
+    }
+    return;
+  }
+  if (chosen === blankAnswers[targetBlank]) {
+    doFill(targetBlank, chosen);
+  } else {
+    shakeFeedback(targetBlank);
+    showFb('fb-'+blankStage[targetBlank], 'err', '❌ 틀렸어요! 앞 내용을 다시 읽어보세요.');
+  }
+}
+
+function doFill(n, text) {
+  filled[n] = true;
+  const el = document.getElementById('b'+n);
+  el.textContent = text;
+  el.classList.add('filled');
+  el.classList.remove('selected-blank');
+  activeBlank = null;
+  const si = blankStage[n];
+  setHint(si, '👆 다음 빈칸을 눌러주세요');
+  checkStageDone(si);
+}
+
+function shakeFeedback(n) {
+  const el = document.getElementById('b'+n);
+  el.classList.add('wrong-ans');
+  setTimeout(()=>el.classList.remove('wrong-ans'), 500);
+}
+
+function checkStageDone(si) {
+  // Special: when table blanks (7,8) are done for stage 2, reveal memo sentence
+  if (si === 2 && filled[7] && filled[8] && !filled[9]) {
+    document.getElementById('record3-conclusion').style.display = 'block';
+    document.getElementById('choices-b9').style.display = 'block';
+    setHint(2, '✏️ 다윈의 메모 빈칸도 채워보세요!');
+    return; // don't show next button yet
+  }
+
+  const done = stageBlankNums[si].every(n => filled[n]);
+  if (done) {
+    // Special: reveal Record 2 conclusion when all 3 blanks filled
+    if (si === 1) {
+      document.getElementById('record2-conclusion').style.display = 'block';
+    }
+    showFb('fb-'+si, 'ok', '✅ 완벽해요! 이 기록이 복원되었습니다. 다음으로 이동하세요!');
+    document.getElementById('next-'+si).style.display = 'block';
+    updatePills(si);
+  }
+}
+
+function setHint(si, msg) {
+  const el = document.getElementById('hint-'+si);
+  if (el) el.textContent = msg;
+}
+
+// ===== STAGE 4: 3-PHASE SYSTEM =====
+
+// --- PHASE 1: 탭으로 틀린 문장 선택 ---
+const tapSentences = [
+  { text: '섬마다 먹이가 다르기 때문에 어떤 날개 모양이 더 유리한지도 달라진다.', wrong: true },
+  { text: '단단한 열매가 많은 섬에서는 크고 짧은 부리를 가진 새가 먹이를 쉽게 부술 수 있었고,', wrong: false },
+  { text: '작은 씨앗이 많은 섬에서는 크고 짧은 날개를 가진 새가 많았다.', wrong: true },
+  { text: '선인장이 많은 섬에서는 길고 뾰족한 부리를 가진 새가 가시에 찔리지 않고, 선인장을 쪼아 먹을 수 있었다.', wrong: false },
+  { text: '결국, 환경에 더 알맞은 부리를 가진 개체가 더 많이 사라져 자손을 남기지 못한다.', wrong: true },
+  { text: '이러한 일이 여러 세대에 걸쳐 반복된다면, 특정한 특징을 가진 개체가 점점 사라질 것이다.', wrong: true },
+  { text: '마치 환경에 따라 부리의 모양이 선택된 것처럼 보인다.', wrong: false },
+];
+
+let tapSelected = new Set(); // 학생이 선택한 인덱스들
+let tapDone = false;
+
+function initOX() {
+  tapSelected = new Set();
+  tapDone = false;
+  renderTapNotebook();
+}
+
+function renderTapNotebook() {
+  const nb = document.getElementById('tap-notebook');
+  if (!nb) return;
+
+  let html = '<div class="torn-line"></div>';
+  html += '<div style="font-size:14px;line-height:2.2;">';
+
+  // 첫 문장 — 날짜 + 문장 합쳐서, 굵게, 클릭 불가
+  html += `<span style="display:block;padding:4px 8px;margin:2px 0;line-height:1.9;font-weight:700;color:var(--paper-ink);">1835년 11월 5일</span>`;
+  html += `<span style="display:block;padding:4px 8px;margin:2px 0 6px 0;line-height:1.9;color:var(--paper-ink);">관찰을 계속하면서 한 가지 중요한 사실을 깨닫게 되었다.</span>`;
+
+  // 가운데 문장들 (인덱스 1~7) — 탭 가능
+  tapSentences.forEach((s, i) => {
+    const isSelected = tapSelected.has(i);
+    let style = `
+      display:block;
+      padding:4px 8px;
+      margin:2px 0;
+      border-radius:6px;
+      cursor:pointer;
+      transition:all 0.2s;
+      border:1.5px solid transparent;
+      line-height:1.9;
+    `;
+    if (tapDone) {
+      if (s.wrong) {
+        style += 'background:rgba(248,81,73,0.15);border-color:var(--red);';
+      }
+    } else {
+      if (isSelected) {
+        style += 'background:rgba(248,81,73,0.18);border-color:#c05030;';
+      } else {
+        style += 'background:transparent;';
+      }
+    }
+
+    const checkMark = tapDone && s.wrong
+      ? `<span style="color:var(--red);font-weight:700;margin-left:6px;">❌</span>` : '';
+
+    html += `<span style="${style}" onclick="toggleTap(${i})">${s.text}${checkMark}</span>`;
+  });
+
+  // 마지막 문장 — 굵게, 클릭 불가
+  html += `<span style="display:block;padding:4px 8px;margin:2px 0;line-height:1.9;font-weight:700;color:var(--paper-ink);">각 섬의 먹이를 잘 먹을 수 있는 핀치가 살아남았고, 다른 새들은 먹이를 먹지 못해 사라진 것 같다.</span>`;
+
+  html += '</div>';
+  nb.innerHTML = html;
+
+  // 카운트 업데이트
+  const countEl = document.getElementById('tap-count');
+  if (countEl) countEl.textContent = `${tapSelected.size} / 4`;
+
+  // 4개 선택되면 확인 버튼 표시
+  const checkBtn = document.getElementById('tap-check-btn');
+  if (checkBtn) checkBtn.style.display = tapSelected.size === 4 ? 'block' : 'none';
+}
+
+function toggleTap(i) {
+  if (tapDone) return;
+  if (tapSelected.has(i)) {
+    tapSelected.delete(i);
+  } else {
+    if (tapSelected.size >= 4) {
+      showFb('fb-3a', 'hint', '💡 이미 4개를 선택했어요! 잘못 선택한 문장을 다시 눌러 취소하세요.');
+      return;
+    }
+    tapSelected.add(i);
+  }
+  renderTapNotebook();
+  document.getElementById('fb-3a').style.display = 'none';
+}
+
+function checkTapSelection() {
+  const wrongIdxs = tapSentences.map((s,i) => s.wrong ? i : -1).filter(i => i >= 0);
+  const allCorrect = wrongIdxs.every(i => tapSelected.has(i)) && tapSelected.size === 4;
+
+  if (allCorrect) {
+    tapDone = true;
+    renderTapNotebook();
+    showFb('fb-3a', 'ok', '🎉 정확해요! 틀린 문장 4개를 모두 찾았어요!\n이제 올바른 원문을 복원해봐요! 👇');
+    setTimeout(() => {
+      document.getElementById('phase2').style.display = 'block';
+      document.getElementById('phase2').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 900);
+  } else {
+    // 어떤 게 틀렸는지 힌트
+    const correctPicked = [...tapSelected].filter(i => tapSentences[i].wrong).length;
+    const wrongPicked = [...tapSelected].filter(i => !tapSentences[i].wrong).length;
+    let msg = `❌ 아직 정확하지 않아요!\n`;
+    if (wrongPicked > 0) msg += `✅ 올바른 문장 ${wrongPicked}개가 잘못 선택되어 있어요.\n`;
+    msg += `💡 힌트: 날개/부리, 살아남다/사라지다 같은 단어들을 주목해보세요!`;
+    showFb('fb-3a', 'err', msg);
+  }
+}
+
+// --- PHASE 2: 빈칸 채우기 ---
+const p2Blanks = {
+  a: { answer: '먹이',   filled: false },  // (1) 먹이
+  b: { answer: '단단한', filled: false },  // (2) 단단한
+  c: { answer: '작은',   filled: false },  // (3) 작은
+  d: { answer: '선인장', filled: false },  // (4) 선인장
+  e: { answer: '환경',   filled: false },  // (5) 환경
+  f: { answer: '부리',   filled: false },  // (6) 부리
+  g: { answer: '자손',   filled: false },  // (7) 자손
+  h: { answer: '선택',   filled: false },  // (8) 선택
+};
+let activeP2Blank = null;
+
+function selectP2Blank(key) {
+  // deselect all
+  Object.keys(p2Blanks).forEach(k => {
+    const el = document.getElementById('b'+k);
+    if (el) el.classList.remove('selected-blank');
+  });
+  if (p2Blanks[key].filled) return;
+  activeP2Blank = key;
+  const el = document.getElementById('b'+key);
+  if (el) el.classList.add('selected-blank');
+  document.getElementById('hint-p2').textContent = `✏️ 빈칸 선택됨 — 아래에서 단어를 고르세요!`;
+}
+
+function fillP2(word) {
+  if (!activeP2Blank) { document.getElementById('hint-p2').textContent = '👆 먼저 빈칸을 눌러주세요!'; return; }
+  const key = activeP2Blank;
+  const config = p2Blanks[key];
+  if (config.filled) return;
+
+  if (word === config.answer) {
+    config.filled = true;
+    const el = document.getElementById('b'+key);
+    el.textContent = word;
+    el.classList.add('filled');
+    el.classList.remove('selected-blank');
+    activeP2Blank = null;
+    document.getElementById('hint-p2').textContent = '✅ 잘 하고 있어요! 다음 빈칸을 눌러주세요.';
+    checkP2Done();
+  } else {
+    const el = document.getElementById('b'+key);
+    el.classList.add('wrong-ans');
+    setTimeout(() => el.classList.remove('wrong-ans'), 500);
+    showFb('fb-3b', 'err', '❌ 다시 생각해보세요! 원문 내용을 떠올려봐요.');
+  }
+}
+
+function checkP2Done() {
+  const allFilled = Object.values(p2Blanks).every(b => b.filled);
+  if (allFilled) {
+    showFb('fb-3b', 'ok', '🎉 원문 복원 완료! 이제 마지막 단계로 가봐요!');
+    setTimeout(() => {
+      document.getElementById('phase3').style.display = 'block';
+      initChosung();
+      document.getElementById('phase3').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 800);
+  }
+}
+
+// --- PHASE 3: 초성 퀴즈 ---
+const chosungItems = [
+  { chosung: 'ㅈㅇㅅㅌ', answer: '자연선택', hint: '환경에 적합한 생물이 살아남는 과정' },
+  { chosung: 'ㅈㅈㅅㅈ', answer: '적자생존', hint: '자연선택의 다른 표현' },
+];
+let chosungDone = {};
+
+function initChosung() {
+  chosungItems.forEach((_, i) => { chosungDone[i] = false; });
+  renderChosung();
+}
+
+function renderChosung() {
+  const list = document.getElementById('chosung-list');
+  if (!list) return;
+  list.innerHTML = '';
+  chosungItems.forEach((item, i) => {
+    const done = chosungDone[i];
+    const card = document.createElement('div');
+    card.style.cssText = `
+      background:${done ? 'rgba(63,185,80,0.08)' : 'var(--panel)'};
+      border:1.5px solid ${done ? 'var(--green)' : 'var(--border)'};
+      border-radius:12px;padding:16px;margin-bottom:10px;transition:all 0.3s;
+    `;
+
+    const chosungDisplay = item.chosung.split('').map(c =>
+      `<span class="cs-box">${c}</span>`
+    ).join('');
+
+    if (done) {
+      card.innerHTML = `
+        <div style="margin-bottom:8px;display:flex;gap:3px;">
+          ${item.answer.split('').map(c => `<span class="cs-box solved">${c}</span>`).join('')}
+        </div>
+        <div style="font-size:13px;color:var(--text-dim);">${item.hint}</div>`;
+    } else {
+      card.innerHTML = `
+        <div style="font-size:12px;color:var(--text-dim);margin-bottom:10px;">💡 힌트: ${item.hint}</div>
+        <div style="display:flex;gap:3px;margin-bottom:14px;">${chosungDisplay}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" id="cs-choices-${i}"></div>`;
+      const choices = generateChosungChoices(item.answer);
+      const choiceContainer = card.querySelector(`#cs-choices-${i}`);
+      choices.forEach(ch => {
+        const btn = document.createElement('button');
+        btn.textContent = ch;
+        btn.style.cssText = `background:var(--panel);border:1.5px solid var(--border);color:var(--text);border-radius:8px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Noto Sans KR',sans-serif;transition:all 0.2s;flex:1;min-width:80px;`;
+        btn.onclick = () => answerChosung(i, ch);
+        choiceContainer.appendChild(btn);
+      });
+    }
+    list.appendChild(card);
+  });
+}
+
+function generateChosungChoices(answer) {
+  const pool = {
+    '자연선택': ['자연선택', '자연도태', '인위선택', '종의분화'],
+    '적자생존': ['적자생존', '자연선택', '종의분화', '변이누적'],
+  };
+  return pool[answer] ? shuffleArr(pool[answer]) : [answer, '오답1', '오답2', '오답3'];
+}
+
+function shuffleArr(arr) {
+  return [...arr].sort(() => Math.random() - 0.5);
+}
+
+function answerChosung(i, chosen) {
+  if (chosungDone[i]) return;
+  if (chosen === chosungItems[i].answer) {
+    chosungDone[i] = true;
+    // 노트 안 초성 박스를 글자로 교체
+    revealNotebookWord(i, chosen);
+    renderChosung();
+    const allDone = chosungItems.every((_, idx) => chosungDone[idx]);
+    if (allDone) {
+      showFb('fb-3c', 'ok', '🔓 완벽해요! RECORD 04가 완전히 복원되었습니다!\n자연선택 = 환경에 적합한 생물이 살아남는 과정. 꼭 기억하세요!');
+      document.getElementById('next-3').style.display = 'block';
+      updatePills(3);
+    } else {
+      showFb('fb-3c', 'hint', '✅ 정확해요! 나머지 초성도 맞춰보세요.');
+    }
+  } else {
+    showFb('fb-3c', 'err', '❌ 다시 생각해보세요! 방금 복원한 원문을 떠올려봐요.');
+  }
+}
+
+function revealNotebookWord(i, word) {
+  const el = document.getElementById(`cs-word-${i}-display`);
+  if (!el) return;
+  el.innerHTML = `<strong style="color:var(--correct, #2d6a2d);font-size:15px;">${word}</strong>`;
+}
+
+// ===== STAGE 5A: DRAG ORDER =====
+const correctOrder = [
+  '처음에 한 무리의 핀치새 집단 안에 부리 모양이 조금씩 다른 변이가 존재한다.',
+  '핀치새가 여러 섬으로 흩어지면서 섬마다 다른 종류의 먹이를 만나게 되었다.',
+  '각 섬의 먹이를 잘 먹을 수 있는 부리를 가진 핀치가 더 많이 살아남아 자손을 남긴다.',
+  '이러한 과정이 오랜 시간 반복되면서 특정한 특징이 점점 뚜렷해진다.',
+  '결국 서로 다른 부리를 가진 새로운 종이 나타나며 생물 다양성이 증가한다.',
+];
+
+let dragItems = [
+  '각 섬의 먹이를 잘 먹을 수 있는 부리를 가진 핀치가 더 많이 살아남아 자손을 남긴다.',
+  '처음에 한 무리의 핀치새 집단 안에 부리 모양이 조금씩 다른 변이가 존재한다.',
+  '결국 서로 다른 부리를 가진 새로운 종이 나타나며 생물 다양성이 증가한다.',
+  '핀치새가 여러 섬으로 흩어지면서 섬마다 다른 종류의 먹이를 만나게 되었다.',
+  '이러한 과정이 오랜 시간 반복되면서 특정한 특징이 점점 뚜렷해진다.',
+];
+
+let dragSrc = null;
+let touchSrc = null;
+let touchOverIdx = null;
+
+function initDrag() { renderDrag(); }
+
+function renderDrag() {
+  const list = document.getElementById('drag-list');
+  list.innerHTML = '';
+  dragItems.forEach((txt, idx) => {
+    const div = document.createElement('div');
+    div.className = 'drag-item';
+    div.draggable = true;
+    div.dataset.idx = idx;
+    div.innerHTML = `<span class="drag-handle" style="padding:8px 4px;font-size:22px;">⠿⠿</span><span class="drag-num">${idx+1}</span><span style="flex:1;font-size:14px;line-height:1.6;">${txt}</span>`;
+    div.addEventListener('dragstart', e => { dragSrc = idx; div.classList.add('dragging'); e.dataTransfer.effectAllowed='move'; });
+    div.addEventListener('dragover', e => { e.preventDefault(); clearDragOver(); div.classList.add('drag-over'); });
+    div.addEventListener('drop', e => { e.preventDefault(); swapDrag(dragSrc, idx); });
+    div.addEventListener('dragend', () => { clearDragOver(); document.querySelectorAll('.drag-item').forEach(d=>d.classList.remove('dragging')); });
+    // touch — 전체 아이템에서 터치 드래그 가능
+    div.addEventListener('touchstart', e => {
+      touchSrc = idx;
+      div.classList.add('dragging');
+    }, {passive:true});
+    div.addEventListener('touchmove', e => {
+      e.preventDefault();
+      const t = e.touches[0];
+      const target = document.elementFromPoint(t.clientX, t.clientY);
+      const item = target ? target.closest('.drag-item') : null;
+      clearDragOver();
+      if (item && item.dataset.idx !== undefined) {
+        touchOverIdx = parseInt(item.dataset.idx);
+        if (touchOverIdx !== touchSrc) item.classList.add('drag-over');
+      }
+    }, {passive:false});
+    div.addEventListener('touchend', () => {
+      clearDragOver();
+      document.querySelectorAll('.drag-item').forEach(d=>d.classList.remove('dragging'));
+      if (touchOverIdx !== null && touchOverIdx !== touchSrc) { swapDrag(touchSrc, touchOverIdx); }
+      touchSrc = null; touchOverIdx = null;
+    }, {passive:true});
+    list.appendChild(div);
+  });
+}
+
+function clearDragOver() { document.querySelectorAll('.drag-item').forEach(d=>d.classList.remove('drag-over')); }
+
+function swapDrag(a, b) {
+  const arr = [...dragItems];
+  const [m] = arr.splice(a, 1);
+  arr.splice(b, 0, m);
+  dragItems = arr;
+  renderDrag();
+}
+
+function checkOrder() {
+  const ok = dragItems.every((item,i) => item === correctOrder[i]);
+  if (ok) {
+    showFb('fb-4a','ok','🎉 완벽한 순서예요! 이제 한 줄 결론을 완성해봐요!');
+    document.getElementById('part-b').style.display = 'block';
+  } else {
+    showFb('fb-4a','err','❌ 아직 순서가 맞지 않아요. 다시 배열해보세요!\n💡 힌트: 변이 → 흩어짐 → 자연선택 → 반복 → 종 분화 순서로!');
+  }
+}
+
+// ===== STAGE 5B: WORD PUZZLE =====
+const wordCorrect = ['다양한 변이','환경의 변화','자연 선택','종 분화','생물 다양성 증가'];
+const wordShuffled = ['자연 선택','생물 다양성 증가','다양한 변이','종 분화','환경의 변화'];
+let wordSlots = [];
+
+function initWordBank() {
+  const bank = document.getElementById('word-bank');
+  bank.innerHTML = '';
+  wordShuffled.forEach(w => {
+    const btn = document.createElement('button');
+    btn.className = 'word-chip';
+    btn.textContent = w;
+    btn.dataset.word = w;
+    btn.onclick = () => addWord(w, btn);
+    bank.appendChild(btn);
+  });
+}
+
+function addWord(w, btn) {
+  if (btn.classList.contains('used')) return;
+  btn.classList.add('used');
+  wordSlots.push(w);
+  renderSlots();
+}
+
+function renderSlots() {
+  const c = document.getElementById('word-slots');
+  c.innerHTML = '';
+  if (!wordSlots.length) {
+    c.innerHTML = '<span style="color:var(--text-dim);font-size:12px;">여기에 단어를 배치하세요</span>';
+    return;
+  }
+  wordSlots.forEach((w, i) => {
+    const span = document.createElement('span');
+    span.className = 'word-slot-item';
+    span.textContent = w;
+    span.onclick = () => removeWord(i);
+    c.appendChild(span);
+    if (i < wordSlots.length-1) {
+      const arr = document.createElement('span');
+      arr.className = 'arrow-sep'; arr.textContent = '→';
+      c.appendChild(arr);
+    }
+  });
+}
+
+function removeWord(i) {
+  const w = wordSlots[i];
+  wordSlots.splice(i, 1);
+  renderSlots();
+  document.querySelectorAll('.word-chip').forEach(btn => {
+    if (btn.dataset.word === w) btn.classList.remove('used');
+  });
+}
+
+function checkWordOrder() {
+  if (wordSlots.length !== 5) { showFb('fb-4b','hint','💡 단어 5개를 모두 배치해야 해요!'); return; }
+  const ok = wordSlots.every((w,i) => w === wordCorrect[i]);
+  if (ok) {
+    showFb('fb-4b','ok','🔓 완벽해요!! 다윈의 노트가 완전히 복원되었습니다!');
+    document.getElementById('next-4').style.display = 'block';
+    updatePills(4);
+  } else {
+    showFb('fb-4b','err','❌ 순서가 맞지 않아요! 단어를 눌러 제거하고 다시 배치해보세요.\n💡 힌트: 변이가 맨 처음, 생물 다양성 증가가 마지막!');
+  }
+}
+
+// ===== NAVIGATION =====
+function goNext(from) {
+  updatePills(from);
+  document.getElementById('stage-'+from).classList.remove('active');
+  const next = from+1;
+  document.getElementById('stage-'+next).classList.add('active');
+  window.scrollTo(0,0);
+  updatePills(next);
+}
+
+function updatePills(current) {
+  for (let i=0; i<5; i++) {
+    const p = document.getElementById('pill-'+i);
+    p.classList.remove('done','active');
+    if (i < current) p.classList.add('done');
+    else if (i === current) p.classList.add('active');
+  }
+}
+
+function showClear() {
+  document.getElementById('game-screen').style.display = 'none';
+  document.getElementById('clear-screen').style.display = 'flex';
+  launchConfetti();
+}
+
+// ===== UTIL =====
+function showFb(id, type, msg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = 'feedback '+type;
+  el.style.display = 'block';
+  el.innerHTML = msg.replace(/\n/g,'<br>');
+}
+
+// ===== CONFETTI =====
+function launchConfetti() {
+  const canvas = document.getElementById('confetti');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const colors = ['#3fb950','#58a6ff','#f0a500','#ff6b6b','#c9a96e','#ffffff'];
+  const pieces = Array.from({length:140}, () => ({
+    x: Math.random()*canvas.width, y: -20,
+    w: Math.random()*10+5, h: Math.random()*6+3,
+    color: colors[Math.floor(Math.random()*colors.length)],
+    speed: Math.random()*4+2, drift: Math.random()*2-1,
+    rot: Math.random()*360, rs: Math.random()*6-3,
+  }));
+  let frame = 0;
+  (function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p => {
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180);
+      ctx.fillStyle=p.color; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      ctx.restore();
+      p.y+=p.speed; p.x+=p.drift; p.rot+=p.rs;
+    });
+    if (++frame < 200) requestAnimationFrame(draw);
+    else ctx.clearRect(0,0,canvas.width,canvas.height);
+  })();
+}
+</script>
+</body>
+</html>
